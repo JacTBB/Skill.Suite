@@ -462,7 +462,10 @@ judge_grant_test_paths() {
         "${JUDGE_APP_DIR}/${JUDGE_SWAP_SRC}/obj" 2>/dev/null || true
 
     # A writable NuGet cache and HOME, or the test host fails trying to create them under a root-owned home.
-    export DOTNET_CLI_HOME="/home/${JUDGE_TEST_USER}"
+    # HOME as well: setpriv keeps the environment, so without this the unprivileged host still resolves HOME to
+    # /root (mode 0700) and dies in NuGet's first-run migration mutex with EACCES before any test runs.
+    export HOME="/home/${JUDGE_TEST_USER}"
+    export DOTNET_CLI_HOME="${HOME}"
     chown -R "${JUDGE_TEST_USER}:${JUDGE_TEST_USER}" "/home/${JUDGE_TEST_USER}" 2>/dev/null || true
 
     # chmod as well as chown, because LOG_DIRECTORY and TestResults are not always plain directories in the
